@@ -1,12 +1,12 @@
 {
-  "name": "Mi Cocina – Mercado inteligente",
-  "short_name": "Mi Cocina",
-  "description": "Inventario, compras e historial de precios",
+  "name": "Mi Cocina – Mercado inteligente (Pruebas)",
+  "short_name": "Mi Cocina 🧪",
+  "description": "Versión de pruebas de Mi Cocina",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f2f6f3",
-  "theme_color": "#176b45",
+  "background_color": "#1010a8",
+  "theme_color": "#2410d8",
   "lang": "es",
   "share_target": {
     "action": "share/",
@@ -16,29 +16,10 @@
       "title": "title",
       "text": "text",
       "url": "url",
-      "files": [
-        {
-          "name": "files",
-          "accept": [
-            "application/json",
-            ".json"
-          ]
-        }
-      ]
+      "files": [{"name": "files", "accept": ["application/json", ".json"]}]
     }
   },
   "icons": [
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    }
+    {"src": "icon-pruebas.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
   ]
 }
