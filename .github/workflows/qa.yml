@@ -1,0 +1,21 @@
+name: Mi Cocina QA
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validar sintaxis JavaScript
+        run: |
+          node --check app.js
+          node --check catalog-manager.js
+          node --check transfer.js
+      - name: Validar manifiesto y rutas del Share Target
+        run: |
+          node -e "const fs=require('fs');const m=JSON.parse(fs.readFileSync('manifest.webmanifest','utf8'));if(m.share_target.action!=='share/'||m.share_target.method!=='POST'||m.share_target.enctype!=='multipart/form-data')process.exit(1);for(const p of ['index.html','styles.css','app.js','catalog-manager.js','transfer.js','manifest.webmanifest','icon-192.png','icon-512.png'])if(!fs.existsSync(p))throw Error('Falta '+p);console.log('Manifiesto y recursos correctos')"
