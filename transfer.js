@@ -79,7 +79,14 @@
     const ensureProduct=m=>{
       const name=String(m.productName||'').trim();if(!name)return null;
       let p=findName(data.products||[],name);
-      if(p){if(p.archived){p={...p,archived:false};plan.catalog.products.push(p)}return p}
+      if(p){
+        const planned=plan.catalog.products.find(x=>norm(x.name)===norm(name));
+        if(planned)return planned;
+        if(p.archived){p={...p,archived:false};plan.catalog.products.push(p)}
+        return p;
+      }
+      const planned=plan.catalog.products.find(x=>norm(x.name)===norm(name));
+      if(planned)return planned;
       p={id:'import-product-'+norm(name).replace(/[^a-z0-9]+/g,'-'),name,category:categoryFor(m)};
       if((data.products||[]).some(x=>x.id===p.id)||plan.catalog.products.some(x=>x.id===p.id))p.id+='-'+String((data.products||[]).length+plan.catalog.products.length+1);
       ensureCategory(p.category);plan.catalog.products.push(p);return p;
@@ -164,7 +171,7 @@
   }
   async function commit(pkg,result){
     const button=document.getElementById('confirmShareImport');if(button)button.disabled=true;
-    let snapshotId=null,writeAttempted=false,currentRaw=null;
+    let snapshotId=null,writeAttempted=false,currentRaw=null,previousData=data;
     try{
       currentRaw=localStorage.getItem('miCocinaV5');
       if(currentRaw===null)throw Error('No se encontró el almacenamiento local esperado. No se modificó nada.');
@@ -199,7 +206,7 @@
       root.innerHTML='<h3>Incorporación completada</h3><p>Compras: '+result.plan.purchases.length+' · Comidas: '+result.plan.meals.length+' · Servicios: '+result.plan.services.length+'</p><p class="muted">Los datos anteriores se conservaron. Se creó una copia local previa y el paquete quedó registrado para evitar duplicados.</p><button class="secondary full" id="closeShareResult">Cerrar</button>';
       document.getElementById('closeShareResult').addEventListener('click',()=>{root.hidden=true;root.innerHTML=''});
     }catch(err){
-      if(writeAttempted&&currentRaw!==null){try{localStorage.setItem('miCocinaV5',currentRaw)}catch(restoreError){console.error('No fue posible restaurar el valor previo; conservar copia local:',restoreError)}}
+      if(writeAttempted&&currentRaw!==null){try{localStorage.setItem('miCocinaV5',currentRaw);data=previousData}catch(restoreError){console.error('No fue posible restaurar el valor previo; conservar copia local:',restoreError)}}
       if(snapshotId){
         try{const db=await openDB();const tx=db.transaction(BACKUP_STORE,'readonly'),r=tx.objectStore(BACKUP_STORE).get(snapshotId);await new Promise((resolve,reject)=>{r.onsuccess=resolve;r.onerror=()=>reject(r.error)});db.close()}catch(_){}
       }
